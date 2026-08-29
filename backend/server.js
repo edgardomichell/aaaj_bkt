@@ -112,4 +112,5 @@ app.get('/api/admin/gastos', async (req, res) => {
   res.json(gastos);
 });
 
-app.listen(3001, () => console.log('Servidor backend en ejecucion en http://localhost:3001'));
+const PORT = process.env.PORT || 3001;
+app.listen(PORT, () => console.log(`Servidor backend en ejecucion en el puerto ${PORT}`));
