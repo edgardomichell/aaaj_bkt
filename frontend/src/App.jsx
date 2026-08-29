@@ -1,5 +1,8 @@
 import { useState, useEffect } from 'react';
 
+// ⚠️ REEMPLAZÁ ESTA URL POR TU LINK REAL DE RENDER:
+const API_URL = 'https://aaaj-backend.onrender.com';
+
 export default function App() {
   const [step, setStep] = useState(1);
   const [tipoPartido, setTipoPartido] = useState('');
@@ -44,7 +47,7 @@ export default function App() {
     formData.append('comprobante', comprobante);
 
     try {
-      const res = await fetch('http://localhost:3001/api/crear-transferencia', { method: 'POST', body: formData });
+      const res = await fetch(`${API_URL}/api/crear-transferencia`, { method: 'POST', body: formData });
       const data = await res.json();
       if (data.success) {
         setTicketGuardado({
@@ -202,26 +205,30 @@ function PanelAdmin({ salir }) {
   const [descGasto, setDescGasto] = useState('');
 
   const cargarDatos = async () => {
-    const resV = await fetch('http://localhost:3001/api/admin/transacciones');
-    const dataV = await resV.json();
-    setVentas(dataV);
+    try {
+      const resV = await fetch(`${API_URL}/api/admin/transacciones`);
+      const dataV = await resV.json();
+      setVentas(dataV);
 
-    const resG = await fetch('http://localhost:3001/api/admin/gastos');
-    const dataG = await resG.json();
-    setGastos(dataG);
+      const resG = await fetch(`${API_URL}/api/admin/gastos`);
+      const dataG = await resG.json();
+      setGastos(dataG);
+    } catch (err) {
+      console.error('Error al cargar datos:', err);
+    }
   };
 
   useEffect(() => { cargarDatos(); }, []);
 
   const aprobarVenta = async (id) => {
-    await fetch(`http://localhost:3001/api/admin/aprobar/${id}`, { method: 'PUT' });
+    await fetch(`${API_URL}/api/admin/aprobar/${id}`, { method: 'PUT' });
     cargarDatos();
   };
 
   const agregarGasto = async (e) => {
     e.preventDefault();
     if (!montoGasto) return;
-    await fetch('http://localhost:3001/api/admin/gastos', {
+    await fetch(`${API_URL}/api/admin/gastos`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ categoria: catGasto, monto: Number(montoGasto), descripcion: descGasto })
@@ -297,7 +304,7 @@ function PanelAdmin({ salir }) {
                     <td>${v.monto_total}</td>
                     <td>
                       {v.comprobante_path ? (
-                        <a href={`http://localhost:3001/${v.comprobante_path}`} target="_blank" rel="noreferrer" style={{ color: '#da291c', fontWeight: 'bold' }}>
+                        <a href={`${API_URL}/${v.comprobante_path}`} target="_blank" rel="noreferrer" style={{ color: '#da291c', fontWeight: 'bold' }}>
                           Ver Foto
                         </a>
                       ) : 'Sin foto'}
